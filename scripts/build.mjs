@@ -111,16 +111,17 @@ const patches = listPatches().filter((p) => !until || p < `${until}.patch`);
 const blocked = [];
 const failedTargets = new Map();
 const rootOf = new Map();
+const outDir = rel(ROOT, OUT);
 for (const patch of patches) {
   try {
-    execFileSync("git", ["apply", "--whitespace=nowarn", `--directory=${rel(ROOT, OUT)}`, join(OVERLAY, "patches", patch)], {
+    execFileSync("git", ["apply", "--whitespace=nowarn", `--directory=${outDir}`, join(OVERLAY, "patches", patch)], {
       cwd: ROOT,
       stdio: ["ignore", "ignore", "pipe"],
     });
   } catch (err) {
     const stderr = String(err.stderr).trim();
     const failing = [...stderr.matchAll(/^error: (?:patch failed: (.+):\d+|(.+): patch does not apply)$/gm)].map((m) =>
-      (m[1] ?? m[2]).slice(rel(ROOT, OUT).length + 1),
+      (m[1] ?? m[2]).slice(outDir.length + 1),
     );
     const earlier = [...failedTargets].find(([, theirs]) => failing.some((f) => theirs.includes(f)));
     failedTargets.set(patch, patchTargets(patch));
