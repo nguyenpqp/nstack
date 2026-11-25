@@ -6,7 +6,7 @@ nstack is pstack plus one Matt Pocock skill plus a thin overlay. Your job is to 
 
 ## Invariants
 
-- **pstack is the baseline and wins every overlap.** A Pocock skill ships only when pstack has no equivalent skill, playbook, or principle, it runs without an issue tracker, and every skill it calls through the Skill tool also ships.
+- **pstack is the baseline and wins every overlap but `diagnosing-bugs`, which its Bug fix playbook wraps.** A Pocock skill ships only when pstack has no equivalent skill, playbook, or principle, it runs without an issue tracker, and every skill it calls through the Skill tool also ships.
 - **The nstack layer stays**: the interview gate, worktree rules, the per-job model table, sticky mode, the session backlog, and dispatch labels. Keep it working on top of whatever upstream changes.
 - **Upstream skills stay as upstream wrote them.** New behavior goes in `overlay/files/`, in role values, or in `setup-nstack/SKILL.md`. `n-mode/SKILL.md` stays close to upstream and takes only what every delegate needs, with a pointer to a reference file for the rest. Existing patches to other upstream skills stay. A patch that only repairs a sync does not break this rule.
 - **`upstream/` and `dist/` are generated.** Every change goes in `overlay/`: patches through `mkpatch`, whole new files in `overlay/files/`, ship decisions in `overlay/selection.json`.

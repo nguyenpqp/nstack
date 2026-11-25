@@ -2,7 +2,7 @@
 
 nstack is a Claude Code plugin built from two upstreams and one set of local changes:
 
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, taken from its generated Claude Code tree at `harness/pstack/claude-code`. It is the baseline and wins every overlap. nstack targets Claude Code only, so it drops `make-bot-ui`, rewrites every Cursor name to its Claude Code form, and leaves out upstream's Cursor-to-Claude-Code adapter.
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, taken from its generated Claude Code tree at `harness/pstack/claude-code`. It is the baseline and wins every overlap but `diagnosing-bugs`, which its Bug fix playbook wraps. nstack targets Claude Code only, so it drops `make-bot-ui`, rewrites every Cursor name to its Claude Code form, and leaves out upstream's Cursor-to-Claude-Code adapter.
 - [Matt Pocock's skills](https://github.com/mattpocock/skills): only `diagnosing-bugs`, the one piece that pstack lacks and n-mode can use cleanly.
 - The nstack layer: an interview gate sized per playbook, a Spec build playbook for parallel tickets, worktree and merge rules, per-job agent effort, sticky mode with a session backlog, and an Opus and Fable review panel.
 
