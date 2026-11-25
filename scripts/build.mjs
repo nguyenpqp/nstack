@@ -120,10 +120,11 @@ for (const patch of patches) {
     });
   } catch (err) {
     const stderr = String(err.stderr).trim();
-    const failing = [...stderr.matchAll(/^error: (?:patch failed: (.+):\d+|(.+): patch does not apply)$/gm)].map((m) =>
-      (m[1] ?? m[2]).slice(outDir.length + 1),
+    const failing = [...stderr.matchAll(/^error: (?:patch failed: (.+):\d+|(.+): patch does not apply|(.+): No such file or directory)$/gm)].map((m) =>
+      (m[1] ?? m[2] ?? m[3]).slice(outDir.length + 1),
     );
-    const earlier = [...failedTargets].find(([, theirs]) => failing.some((f) => theirs.includes(f)));
+    const blockerOf = (file) => [...failedTargets].find(([, theirs]) => theirs.includes(file));
+    const earlier = failing.length && failing.every(blockerOf) ? blockerOf(failing[0]) : undefined;
     failedTargets.set(patch, patchTargets(patch));
     const detail = stderr.replace(/^/gm, "    ");
     if (earlier) {

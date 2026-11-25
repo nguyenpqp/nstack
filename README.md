@@ -46,7 +46,7 @@ node scripts/sync.mjs
 
 The script fetches both upstreams, rewrites `upstream/` and `UPSTREAM.lock`, rebuilds `dist/`, and runs the check. It prints only what needs you:
 
-- **Overlay items that need a human.** A patch that no longer applies, a rename whose source upstream removed, or an included Matt Pocock skill that upstream removed. A patch that fails in a file an earlier failed patch targets is listed apart as "may be blocked", with its error, so repair the roots first and rebuild. The build stops with exit code 1.
+- **Overlay items that need a human.** A patch that no longer applies, a rename whose source upstream removed, or an included Matt Pocock skill that upstream removed. A patch that fails only in files an earlier failed patch targets is listed apart as "may be blocked", with its error, so repair the roots first and rebuild. The build stops with exit code 1.
 - **Upstream changed under the overlay.** An upstream file that a patch edits or an overlay playbook wraps has changed. The patch may still apply and say the wrong thing, so re-read it.
 - **Overlap pairs whose upstream side changed.** Re-read both sides and confirm the winner in `overlay/selection.json`.
 - **New Matt Pocock skills.** Add each one to `include` or `decline`.
