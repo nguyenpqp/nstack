@@ -45,7 +45,7 @@ index ffcdcbe..b68bd66 100644
  
  Next: [Route work through `/n-mode`](./02-n-mode.md).
 diff --git a/docs/guide/02-n-mode.md b/docs/guide/02-n-mode.md
-index de805bb..20e8027 100644
+index 9a9f063..9efb8c5 100644
 --- a/docs/guide/02-n-mode.md
 +++ b/docs/guide/02-n-mode.md
 @@ -1,6 +1,6 @@
@@ -56,7 +56,7 @@ index de805bb..20e8027 100644
  
  ![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a /n-mode departure board listing BUG FIX, FEATURE, and INVESTIGATION.](./images/router.jpg)
  
-@@ -90,7 +90,7 @@ continue
+@@ -98,7 +98,7 @@ continue
  keep going until done
  ```
  
@@ -65,7 +65,7 @@ index de805bb..20e8027 100644
  
  ## Switch tasks with "new task"
  
-@@ -104,9 +104,9 @@ A long chat accumulates context from the last task. When you change subjects, sa
+@@ -112,9 +112,9 @@ A long chat accumulates context from the last task. When you change subjects, sa
  
  ## Give parallel work its own machine
  
@@ -171,8 +171,21 @@ index 56ed56a..dd0fc6f 100644
  - **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
  - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/benchmark-checklist` before the number goes anywhere.
  - **Correcting the same mistake by hand.** A correction in chat helps one run. `/correct` fixes the repo so no later run repeats it.
+diff --git a/docs/guide/README.md b/docs/guide/README.md
+index dafc7fd..4ad2372 100644
+--- a/docs/guide/README.md
++++ b/docs/guide/README.md
+@@ -10,7 +10,7 @@ Here's what you'll learn:
+ 4. [Design the change](./04-design.md). `/architect`, `/arena`, `/swarm`, `/interrogate`, prototypes, and plans before code locks in a shape.
+ 5. [Build and clean the change](./05-build-and-clean.md). The build playbooks, `/tdd`, `/unslop`, and `/no-comments`.
+ 6. [Verify and ship](./06-verify-and-ship.md). Prove behavior on the real app, formally verify what tests rarely reach, vet numbers with `/benchmark-checklist`, then open a focused PR and drive it to merged.
+-7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and Projects and automations that scale past one agent.
++7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and coordinator chats and automations that scale past one agent.
+ 8. [Steer with principle names](./08-principles.md). The 24 names that redirect an agent mid-task.
+ 9. [Make it yours](./09-make-it-yours.md). Your own mode, `/correct` for repeated mistakes, and how to test a skill change.
+ 10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
 diff --git a/skills/nstack-help/SKILL.md b/skills/nstack-help/SKILL.md
-index fac06d2..241a32f 100644
+index 2c8f4cb..ac0b948 100644
 --- a/skills/nstack-help/SKILL.md
 +++ b/skills/nstack-help/SKILL.md
 @@ -10,9 +10,9 @@ In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md
@@ -225,7 +238,7 @@ index fac06d2..241a32f 100644
  
  ## Pick a skill
  
-@@ -78,7 +74,7 @@ The default answer is `/n-mode`, which runs most of the others when its steps ne
+@@ -79,7 +75,7 @@ The default answer is `/n-mode`, which runs most of the others when its steps ne
  | Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
  | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
  | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
@@ -234,7 +247,7 @@ index fac06d2..241a32f 100644
  | Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
  | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
  | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
-@@ -112,8 +108,8 @@ Close calls:
+@@ -113,8 +109,8 @@ Close calls:
  
  Not in nstack:
  
@@ -245,7 +258,7 @@ index fac06d2..241a32f 100644
  - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
  
  ## Playbooks and principles
-@@ -127,9 +123,9 @@ Playbooks are step lists inside `/n-mode`, not skills, so they have no slash com
+@@ -128,9 +124,9 @@ Playbooks are step lists inside `/n-mode`, not skills, so they have no slash com
  - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
  - "run the eval playbook" runs Eval.
  
@@ -257,7 +270,7 @@ index fac06d2..241a32f 100644
  
  Principles are one-rule skills that `/n-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
  
-@@ -137,12 +133,12 @@ Principles are one-rule skills that `/n-mode` reads and cites in its replies. Th
+@@ -138,12 +134,12 @@ Principles are one-rule skills that `/n-mode` reads and cites in its replies. Th
  
  | Symptom | Fix |
  |---|---|
