@@ -118,16 +118,21 @@ for (const patch of patches) {
       stdio: ["ignore", "ignore", "pipe"],
     });
   } catch (err) {
-    const targets = patchTargets(patch);
-    const earlier = [...failedTargets].find(([, theirs]) => theirs.some((t) => targets.includes(t)));
-    failedTargets.set(patch, targets);
+    const stderr = String(err.stderr).trim();
+    const failing = [...stderr.matchAll(/^error: (?:patch failed: (.+):\d+|(.+): patch does not apply)$/gm)].map((m) =>
+      (m[1] ?? m[2]).slice(rel(ROOT, OUT).length + 1),
+    );
+    const earlier = [...failedTargets].find(([, theirs]) => failing.some((f) => theirs.includes(f)));
+    failedTargets.set(patch, patchTargets(patch));
+    const detail = stderr.replace(/^/gm, "    ");
     if (earlier) {
       const root = rootOf.get(earlier[0]);
       rootOf.set(patch, root);
-      blocked.push(`overlay/patches/${patch} may be blocked by ${root} (same file${root === earlier[0] ? "" : ` as ${earlier[0]}`})`);
+      const via = root === earlier[0] ? "" : ` as overlay/patches/${earlier[0]}`;
+      blocked.push(`overlay/patches/${patch} may be blocked by overlay/patches/${root} (same file${via})\n${detail}`);
     } else {
       rootOf.set(patch, patch);
-      failed.push(`overlay/patches/${patch} no longer applies\n${String(err.stderr).trim().replace(/^/gm, "    ")}`);
+      failed.push(`overlay/patches/${patch} no longer applies\n${detail}`);
     }
   }
 }

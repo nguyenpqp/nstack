@@ -28,7 +28,7 @@ CI rebuilds `dist/` on every push and pull request, and fails when the result di
 9. **Copy `overlay/plugin.json`** to `dist/.claude-plugin/plugin.json`.
 10. **Run `check.mjs`.**
 
-The build gathers failures from steps 2, 4, 6, and 7 and prints them together, so one run names every patch that broke. Rewrites skip text inside URLs.
+The build gathers failures from steps 2, 4, 6, and 7 and prints them together, so one run names every patch that broke. A patch that fails in a file an earlier failed patch targets goes on a separate "may be blocked" list. Rewrites skip text inside URLs.
 
 ### Why the renames sit on both sides of the patches
 
