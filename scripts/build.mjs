@@ -6,7 +6,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
-import { ROOT, isText, listPatches, outsideUrls, readJson, rel, walk } from "./lib.mjs";
+import { ROOT, isText, listPatches, outsideUrls, patchTargets, readJson, rel, walk } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -108,6 +108,9 @@ if (existsSync(files)) {
 }
 
 const patches = listPatches().filter((p) => !until || p < `${until}.patch`);
+const blocked = [];
+const failedTargets = new Map();
+const rootOf = new Map();
 for (const patch of patches) {
   try {
     execFileSync("git", ["apply", "--whitespace=nowarn", `--directory=${rel(ROOT, OUT)}`, join(OVERLAY, "patches", patch)], {
@@ -115,7 +118,17 @@ for (const patch of patches) {
       stdio: ["ignore", "ignore", "pipe"],
     });
   } catch (err) {
-    failed.push(`overlay/patches/${patch} no longer applies\n${String(err.stderr).trim().replace(/^/gm, "    ")}`);
+    const targets = patchTargets(patch);
+    const earlier = [...failedTargets].find(([, theirs]) => theirs.some((t) => targets.includes(t)));
+    failedTargets.set(patch, targets);
+    if (earlier) {
+      const root = rootOf.get(earlier[0]);
+      rootOf.set(patch, root);
+      blocked.push(`overlay/patches/${patch} may be blocked by ${root} (same file${root === earlier[0] ? "" : ` as ${earlier[0]}`})`);
+    } else {
+      rootOf.set(patch, patch);
+      failed.push(`overlay/patches/${patch} no longer applies\n${String(err.stderr).trim().replace(/^/gm, "    ")}`);
+    }
   }
 }
 
@@ -133,9 +146,15 @@ if (!until) {
 mkdirSync(join(OUT, ".claude-plugin"), { recursive: true });
 cpSync(join(OVERLAY, "plugin.json"), join(OUT, ".claude-plugin", "plugin.json"));
 
-if (failed.length) {
-  console.error(`overlay items that need a human (${failed.length}):`);
-  for (const f of failed) console.error(`  ${f}`);
+if (failed.length || blocked.length) {
+  if (failed.length) {
+    console.error(`overlay items that need a human (${failed.length}):`);
+    for (const f of failed) console.error(`  ${f}`);
+  }
+  if (blocked.length) {
+    console.error(`patches that also fail but may only lack an earlier failed patch's output (${blocked.length}); repair the roots first, then rebuild:`);
+    for (const b of blocked) console.error(`  ${b}`);
+  }
   if (!lenient) process.exit(1);
 }
 console.log(`built ${rel(ROOT, OUT)} with ${patches.length} patches`);
