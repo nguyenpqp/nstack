@@ -8,3 +8,4 @@ disable-model-invocation: true
 
 - **Consolidate decisions.** Do not repeat the same choice in several places. Put it behind one source of truth and pass the result as a simple flag.
 - **Minimize the diff.** Make the smallest change that solves the problem. Fewer lines beat "elegant" boilerplate.
+- **Splitting a file is not an abstraction.** Moving code into a file per responsibility adds no layer, so this protocol does not argue against it.

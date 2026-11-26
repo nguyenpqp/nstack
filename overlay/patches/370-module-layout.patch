@@ -1,0 +1,46 @@
+diff --git a/skills/architect/SKILL.md b/skills/architect/SKILL.md
+index 338d2fc..376d9a2 100644
+--- a/skills/architect/SKILL.md
++++ b/skills/architect/SKILL.md
+@@ -10,4 +10,6 @@ In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md
+ 
+ Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+ 
++Each shape names its file layout: the files and folders to create or change, and what each one owns. Give each file one reason to change, and follow the conventions of the language and the project. No line count decides a split. The test is that a later agent finds and fixes a bug by opening a few small files.
++
+ For a large or contested design, run the **arena** skill instead of sketching alone.
+diff --git a/skills/n-mode/SKILL.md b/skills/n-mode/SKILL.md
+index f2a5b21..0819a68 100644
+--- a/skills/n-mode/SKILL.md
++++ b/skills/n-mode/SKILL.md
+@@ -30,7 +30,7 @@ The remaining triggers live only here:
+ - **Every task opens with the Interview playbook** (`playbooks/interview.md`), sized by the matched playbook. It saves the decisions that change the diff to `<root>/.nstack/intents/<slug>.md` before any code exists. The user opts out per request by saying so. Never opt out for them.
+ - Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. The goal comes on the next line. Keep the rest to the task, its bar, the absolute paths of the run's intent file and worktree, with its branch, when it has them, and this file's absolute path for a `n-agent`.
+ - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
+-- Code → name the data shape first. Across a function boundary → **architect**. A change crosses one when a caller sees a new or changed signature, type, or module seam, and a branch added to an existing case does not. Fan-out → **swarm**. Bakeoff → **arena**. Contested design, or a branch on the sensitive list (security, auth, billing, payment, persisted data, migrations, concurrency, or a subtle algorithm) → **interrogate**.
++- Code → name the data shape first. Across a function boundary → **architect**. A change crosses one when a caller sees a new or changed signature, type, or module seam, and a branch added to an existing case does not. A change that adds a new responsibility to an existing file also crosses one. Fan-out → **swarm**. Bakeoff → **arena**. Contested design, or a branch on the sensitive list (security, auth, billing, payment, persisted data, migrations, concurrency, or a subtle algorithm) → **interrogate**.
+ - A slowness → the Perf issue playbook, not the perf branch of the **diagnosing-bugs** skill.
+ - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
+ - Before commit → Claude Code's built-in `/simplify` over the diff, then remove what it leaves of narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
+diff --git a/skills/n-mode/playbooks/feature.md b/skills/n-mode/playbooks/feature.md
+index 27d76a5..4e930e9 100644
+--- a/skills/n-mode/playbooks/feature.md
++++ b/skills/n-mode/playbooks/feature.md
+@@ -9,7 +9,7 @@
+    - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
+    - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
+    - **Smallest safe decomposition.** If one worker is best, name why.
+-4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
++4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths and the file layout from `architect`, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
+ 5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
+ 6. Rebase into small, ordered commits. Stack follow-ups.
+    Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
+diff --git a/skills/principle-laziness-protocol/SKILL.md b/skills/principle-laziness-protocol/SKILL.md
+index 016c3c7..50b84d4 100644
+--- a/skills/principle-laziness-protocol/SKILL.md
++++ b/skills/principle-laziness-protocol/SKILL.md
+@@ -8,3 +8,4 @@ disable-model-invocation: true
+ 
+ - **Consolidate decisions.** Do not repeat the same choice in several places. Put it behind one source of truth and pass the result as a simple flag.
+ - **Minimize the diff.** Make the smallest change that solves the problem. Fewer lines beat "elegant" boilerplate.
++- **Splitting a file is not an abstraction.** Moving code into a file per responsibility adds no layer, so this protocol does not argue against it.
