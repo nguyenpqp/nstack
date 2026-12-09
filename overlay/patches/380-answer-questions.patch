@@ -1,12 +1,21 @@
 diff --git a/skills/n-mode/SKILL.md b/skills/n-mode/SKILL.md
-index 0c2b385..3792ce9 100644
+index 0c2b385..72dc118 100644
 --- a/skills/n-mode/SKILL.md
 +++ b/skills/n-mode/SKILL.md
+@@ -26,7 +26,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
+ 
+ The remaining triggers live only here:
+ 
+-- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
++- First message → restate the user's goal and the smallest change that meets it, then proceed, unless **Autonomy** says to wait. Open each subagent brief, PR `## Why`, and final report with the goal.
+ - **Every task opens with the Interview playbook** (`playbooks/interview.md`), sized by the matched playbook. It saves the decisions that change the diff to `<root>/.nstack/intents/<slug>.md` before any code exists. The user opts out per request by saying so. Never opt out for them.
+ - Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. The goal comes on the next line. Keep the rest to the task, its bar, the absolute paths of the run's intent file and worktree, with its branch, when it has them, and this file's absolute path for a `n-agent`.
+ - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 @@ -92,6 +92,8 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
  
  **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
  
-+**A question gets an answer, not the work.** When the user's message only asks something, such as whether a review is still needed, whether a design is too complex, or why a test fails, or when it says to check with them first, answer it and stop. Read and run whatever the answer needs, but do not start the work the question is about: spawn no agent that reviews, fixes, or edits code, edit no repo file, commit, merge, or push nothing, and add no work to a backlog row until the user says to go ahead. End the reply with the change you recommend, so one word from the user starts it. A message that asks for a change proceeds per **Just do it**, and a session override below skips this rule.
++**Confirm anything but a direct request.** A direct request tells you to do a named piece of work, such as "sửa X", "thêm nút Y", "push đi", or "làm đi", or says yes to a plan you stated. Any other message, such as a question, a comment ("trái tim hơi xấu"), a wish ("tôi muốn thumbnail lưu riêng"), or one that says to check with the user first, gets a plan and a wait. Read and run whatever the plan needs, then reply with the work you would do and the decisions you made yourself, ask the user to OK it, and stop. Until they do, spawn no agent that reviews, fixes, or edits code, edit no repo file, commit, merge, or push nothing, and start no backlog row. A direct request states the same work and decisions in the reply and proceeds per **Just do it**. A session override below skips the wait.
 +
  **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
  
