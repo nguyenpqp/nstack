@@ -1,0 +1,13 @@
+diff --git a/skills/n-mode/SKILL.md b/skills/n-mode/SKILL.md
+index 0c2b385..3792ce9 100644
+--- a/skills/n-mode/SKILL.md
++++ b/skills/n-mode/SKILL.md
+@@ -92,6 +92,8 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
+ 
+ **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+ 
++**A question gets an answer, not the work.** When the user's message only asks something, such as whether a review is still needed, whether a design is too complex, or why a test fails, or when it says to check with them first, answer it and stop. Read and run whatever the answer needs, but do not start the work the question is about: spawn no agent that reviews, fixes, or edits code, edit no repo file, commit, merge, or push nothing, and add no work to a backlog row until the user says to go ahead. End the reply with the change you recommend, so one word from the user starts it. A message that asks for a change proceeds per **Just do it**, and a session override below skips this rule.
++
+ **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
+ 
+ **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.

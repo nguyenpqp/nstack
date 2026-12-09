@@ -49,7 +49,7 @@ Tags combine, and each one holds the row:
 
 ## What makes a row
 
-Only a message the user types after the run's opening request, and only one that asks for a change or gives feedback. Work you find yourself never becomes a row: put it in the todo list, the reply, and any Pause safely resume note. A row waits on the user only for a question about their own words or a risk to work they already have, which only they can settle, so **Never Block on the Human** does not skip it. You confirm every other row yourself.
+Only a message the user types after the run's opening request, and only one that asks for a change or gives feedback. A message that only asks a question makes no row, even when it voices an opinion, per **A question gets an answer, not the work** in `SKILL.md`. Work you find yourself never becomes a row: put it in the todo list, the reply, and any Pause safely resume note. A row waits on the user only for a question about their own words or a risk to work they already have, which only they can settle, so **Never Block on the Human** does not skip it. You confirm every other row yourself.
 
 - A message that changes the work of a row still queued, with no branch or delegate on it, updates that row instead: add the quote to its **Ask**, tag it `draft`, and check it again. It keeps its number, place, todo, and file.
 - A message that changes the work of a row in progress, or asks for other work, makes its own row.
