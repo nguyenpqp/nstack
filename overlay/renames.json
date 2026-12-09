@@ -22,6 +22,7 @@
     ["`~/.cursor/rules/nstack-models.mdc`", "the `nstack-models.md` rule in the config dir (`$CLAUDE_CONFIG_DIR/rules/` when set, else `~/.claude/rules/`)"],
     ["nstack-models.mdc", "nstack-models.md"],
     [".cursor/skills/", ".claude/skills/"],
+    [".cursor/rules/", ".claude/rules/"],
     ["AskQuestion", "AskUserQuestion"],
     ["subagent_type: generalPurpose", "subagent_type: \"general-purpose\""],
     ["`generalPurpose`", "`general-purpose`"],
