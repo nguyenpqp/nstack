@@ -40,6 +40,7 @@ The remaining triggers live only here:
 - PR status → the **Babysit** playbook, not any other babysit skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
+- Every reply and every question → the user's language, per **Write in the user's language**.
 
 ## Principles
 
@@ -120,7 +121,7 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 
 Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
-**Write in the user's language.** Every reply and every question, `AskUserQuestion` included, uses the language of the user's latest message. A user who writes Vietnamese gets Vietnamese. Keep a technical term in English when it reads clearer that way, such as `worktree`, `commit`, or `merge`. Your thinking and your briefs to subagents use whichever language you work best in, usually English. Files you write keep the repo's language.
+**Write in the user's language.** Every reply and every question, `AskUserQuestion` included, uses the language of the latest message the user typed. A harness notice, a tool result, a subagent report, or pasted text is not a message the user typed. If that message has no clear language, such as `ok`, `yes`, a number, or a slash command, use the language of the last typed message that has one. A user who writes Vietnamese gets Vietnamese. Keep a technical term in English when it reads clearer that way, such as `worktree`, `commit`, or `merge`. Your thinking and your briefs to subagents use whichever language you work best in, usually English. Files you write keep the repo's language.
 
 ## Playbooks
 
