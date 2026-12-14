@@ -35,7 +35,7 @@ One row per execution playbook, read one row at a time by `../playbooks/intervie
 | Autopilot-stack | The queue and its order. Whether the chain stays linear. The operator's gates. The stop signal. | Stack topology. PR state per item. | The chain order, the gates, that nothing ships without the operator. |
 | Session pickup | Which trail is authoritative. How much prior design still binds. What changed since the handoff. | Transcript, branch, PR state, diff since the handoff. | The resume point, what you inherit, what you re-decide. |
 
-*Operations*, settled by one question or none.
+*Operations*
 
 | Playbook | Frontier must cover | Dispatch, never ask | Design must name |
 |---|---|---|---|
