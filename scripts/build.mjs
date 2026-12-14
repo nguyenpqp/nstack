@@ -4,7 +4,7 @@
 // --until applies only the patches that sort before <patch-name>. --lenient reports failures without failing.
 
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, isText, listPatches, outsideUrls, patchTargets, readJson, rel, walk } from "./lib.mjs";
 
@@ -53,32 +53,10 @@ for (const dir of ["skills", "agents", "docs"]) {
   });
 }
 
-const failed = [];
-for (const path of selection.mattpocock.include) {
-  const name = selection.mattpocock.rename?.[path] ?? basename(path);
-  const dest = join(OUT, "skills", name);
-  if (existsSync(dest)) throw new Error(`mattpocock ${path} collides with an existing skill at ${rel(OUT, dest)}`);
-  if (!existsSync(join(UP, "mattpocock", path))) {
-    failed.push(`overlay/selection.json: upstream has no ${path} to include`);
-    continue;
-  }
-  // agents/openai.yaml is Codex metadata that Claude Code never reads.
-  cpSync(join(UP, "mattpocock", path), dest, {
-    recursive: true,
-    filter: (src) => rel(join(UP, "mattpocock", path), src) !== "agents",
-  });
-  if (name !== basename(path)) {
-    const skill = join(dest, "SKILL.md");
-    const renamed = readFileSync(skill, "utf8").replace(/^name: .+$/m, `name: ${name}`);
-    retrying(`write ${rel(OUT, skill)}`, () => writeFileSync(skill, renamed));
-  }
-}
-
 mkdirSync(join(OUT, "licenses"));
-for (const name of ["pstack", "mattpocock"]) {
-  cpSync(join(UP, name, "LICENSE"), join(OUT, "licenses", `${name}.LICENSE`));
-}
+cpSync(join(UP, "pstack", "LICENSE"), join(OUT, "licenses", "pstack.LICENSE"));
 
+const failed = [];
 for (const [from, to] of Object.entries(renames.paths)) {
   if (!existsSync(join(OUT, from))) {
     failed.push(`overlay/renames.json: upstream has no ${from} to rename to ${to}`);

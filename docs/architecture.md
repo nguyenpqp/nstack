@@ -6,7 +6,7 @@ nstack never edits upstream text by hand. `upstream/` holds untouched snapshots,
 
 | Script | Job | Network |
 | --- | --- | --- |
-| `scripts/sync.mjs` | Fetch both upstreams, rewrite `upstream/` and `UPSTREAM.lock`, rebuild, and report what needs a human. | Yes |
+| `scripts/sync.mjs` | Fetch the upstream, rewrite `upstream/` and `UPSTREAM.lock`, rebuild, and report what needs a human. | Yes |
 | `scripts/build.mjs` | Assemble `dist/` from `upstream/` and `overlay/`, then run the check. | No |
 | `scripts/mkpatch.mjs` | Make or repair one patch against the patches that sort before it. | No |
 | `scripts/check.mjs` | Fail on what would break or mislead in `dist/`. | No |
@@ -18,24 +18,23 @@ CI rebuilds `dist/` on every push and pull request, and fails when the result di
 `build.mjs` deletes `dist/`, then runs these steps in order:
 
 1. **Copy pstack.** `skills/`, `agents/`, and `docs/`, minus `selection.json` `pstack.exclude` and minus `docs/harness`, upstream's Cursor-to-Claude-Code adapter.
-2. **Copy Pocock's skills.** Each path in `mattpocock.include`, minus its `agents/` folder, which is Codex metadata. A name that collides with a pstack skill stops the build.
-3. **Copy the licenses** to `dist/licenses/`.
-4. **Apply `renames.paths`**, such as `skills/poteto-mode` to `skills/n-mode`.
-5. **Apply `renames.text`** to every text file except the licenses.
-6. **Copy `overlay/files/`.** A file that would replace an upstream file is a failure, because a replaced file never receives upstream fixes.
-7. **Apply `overlay/patches/`** in name order with `git apply`.
-8. **Apply `renames.claudeCode`** to every `.md` file. Only a full build runs this step.
-9. **Copy `overlay/plugin.json`** to `dist/.claude-plugin/plugin.json`.
-10. **Run `check.mjs`.**
+2. **Copy the license** to `dist/licenses/`.
+3. **Apply `renames.paths`**, such as `skills/poteto-mode` to `skills/n-mode`.
+4. **Apply `renames.text`** to every text file except the licenses.
+5. **Copy `overlay/files/`.** A file that would replace an upstream file is a failure, because a replaced file never receives upstream fixes.
+6. **Apply `overlay/patches/`** in name order with `git apply`.
+7. **Apply `renames.claudeCode`** to every `.md` file. Only a full build runs this step.
+8. **Copy `overlay/plugin.json`** to `dist/.claude-plugin/plugin.json`.
+9. **Run `check.mjs`.**
 
-The build gathers failures from steps 2, 4, 6, and 7 and prints them together, so one run names every patch that broke. A patch that fails only in files an earlier failed patch targets goes on a separate "may be blocked" list. Rewrites skip text inside URLs.
+The build gathers failures from steps 3, 5, and 6 and prints them together, so one run names every patch that broke. A patch that fails only in files an earlier failed patch targets goes on a separate "may be blocked" list. Rewrites skip text inside URLs.
 
 ### Why the renames sit on both sides of the patches
 
-Step 5 runs before the patches and step 8 runs after them, so a patch's context holds nstack's names (`n-mode`) and upstream's Cursor names (`Task`). Two things follow:
+Step 4 runs before the patches and step 7 runs after them, so a patch's context holds nstack's names (`n-mode`) and upstream's Cursor names (`Task`). Two things follow:
 
 - An upstream edit to a line that `claudeCode` rewrites does not break a patch unless the patch anchors on that line.
-- `mkpatch start` runs a partial build that stops before step 8, so `dist/` shows Cursor names while you edit. Edit them as they are, because that is the text the patch applies to.
+- `mkpatch start` runs a partial build that stops before step 7, so `dist/` shows Cursor names while you edit. Edit them as they are, because that is the text the patch applies to.
 
 `mkpatch` diffs each patch against a build of the patches that sort before it, so later patches never leak into its context. This makes patch order part of the design. A patch that rewrites lines next to another patch's anchor has to sort after it.
 
@@ -76,9 +75,7 @@ A user's `~/.claude/rules/nstack-models.md` overrides the plugin's role lines un
 `sync.mjs` compares the old and new snapshots and reports only what touches the overlay:
 
 - Upstream files that a patch edits, or that `selection.json` `wraps` lists.
-- Overlap pairs in `selection.json` whose upstream side changed.
-- Pocock skills that are neither included nor declined, and included ones upstream no longer lists.
-- `wraps` and `overlaps` paths missing upstream.
+- `wraps` paths missing upstream.
 - pstack skills added or removed.
 
 `wraps` watches `docs/harness/claude-code.md` even though it does not ship, because a new row there names a Cursor name nstack must now rewrite.

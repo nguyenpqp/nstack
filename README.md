@@ -1,12 +1,11 @@
 # nstack
 
-nstack is a Claude Code plugin built from two upstreams and one set of local changes:
+nstack is a Claude Code plugin built from one upstream and one set of local changes:
 
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, taken from its generated Claude Code tree at `harness/pstack/claude-code`. It is the baseline and wins every overlap but `diagnosing-bugs`, which its Bug fix playbook wraps. nstack targets Claude Code only, so it drops `make-bot-ui`, rewrites every Cursor name to its Claude Code form, and leaves out upstream's Cursor-to-Claude-Code adapter.
-- [Matt Pocock's skills](https://github.com/mattpocock/skills): only `diagnosing-bugs`, the one piece that pstack lacks and n-mode can use cleanly.
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, taken from its generated Claude Code tree at `harness/pstack/claude-code`. nstack targets Claude Code only, so it drops `make-bot-ui`, rewrites every Cursor name to its Claude Code form, and leaves out upstream's Cursor-to-Claude-Code adapter.
 - The nstack layer: an interview gate sized per playbook, a Spec build playbook for parallel tickets, worktree and merge rules, per-job agent effort, sticky mode with a session backlog, and an Opus and Fable review panel.
 
-The upstream text is never edited by hand. A script pulls both upstreams, applies the local changes, and tells you which change broke. That keeps nstack current with upstream at the cost of one command.
+The upstream text is never edited by hand. A script pulls the upstream, applies the local changes, and tells you which change broke. That keeps nstack current with upstream at the cost of one command.
 
 ## Install
 
@@ -25,10 +24,10 @@ To try a local checkout, start Claude Code in the checkout and run `/plugin mark
 
 | Path | What it holds | Who writes it |
 | --- | --- | --- |
-| `upstream.json` | The two upstream repos, refs, and the paths to vendor. | You |
-| `UPSTREAM.lock` | The commit SHA of each vendored upstream. | `sync.mjs` |
-| `upstream/pstack/`, `upstream/mattpocock/` | Untouched snapshots of each upstream. | `sync.mjs` only |
-| `overlay/selection.json` | Which skills ship, which are declined, and who wins each overlap. `mattpocock.rename` ships an included skill under another name when its name collides with pstack's. | You |
+| `upstream.json` | The upstream repo, ref, and the paths to vendor. | You |
+| `UPSTREAM.lock` | The commit SHA of the vendored upstream. | `sync.mjs` |
+| `upstream/pstack/` | An untouched snapshot of the upstream. | `sync.mjs` only |
+| `overlay/selection.json` | Which pstack skills are excluded, and which upstream files sync watches for the overlay (`wraps`). | You |
 | `overlay/renames.json` | Entry-point renames, applied to paths and text. `claudeCode` rewrites Cursor names and fields in `.md` files to their Claude Code forms after the patches, along with pstack wording that is wrong for nstack, such as its install command. URLs are left alone. | You |
 | `overlay/files/` | Files that nstack adds, copied over the build. | You |
 | `overlay/patches/` | Small patches to upstream text, applied in name order. | `mkpatch.mjs` |
@@ -44,19 +43,16 @@ To try a local checkout, start Claude Code in the checkout and run `/plugin mark
 node scripts/sync.mjs
 ```
 
-The script fetches both upstreams, rewrites `upstream/` and `UPSTREAM.lock`, rebuilds `dist/`, and runs the check. It prints only what needs you:
+The script fetches the upstream, rewrites `upstream/` and `UPSTREAM.lock`, rebuilds `dist/`, and runs the check. It prints only what needs you:
 
-- **Overlay items that need a human.** A patch that no longer applies, a rename whose source upstream removed, or an included Matt Pocock skill that upstream removed. A patch that fails only in files an earlier failed patch targets is listed apart as "may be blocked", with its error, so repair the roots first and rebuild. The build stops with exit code 1.
+- **Overlay items that need a human.** A patch that no longer applies, a rename whose source upstream removed, or an overlay file that would replace an upstream file. A patch that fails only in files an earlier failed patch targets is listed apart as "may be blocked", with its error, so repair the roots first and rebuild. The build stops with exit code 1.
 - **Upstream changed under the overlay.** An upstream file that a patch edits or an overlay playbook wraps has changed. The patch may still apply and say the wrong thing, so re-read it.
-- **Overlap pairs whose upstream side changed.** Re-read both sides and confirm the winner in `overlay/selection.json`.
-- **New Matt Pocock skills.** Add each one to `include` or `decline`.
-- **Included Matt Pocock skills that upstream no longer lists.** Point `include` at the new path, or decline the skill.
-- **`wraps` and `overlaps` paths missing upstream.** Sync can no longer tell you when they change, so point each at its new path.
+- **`wraps` paths missing upstream.** Sync can no longer tell you when they change, so point each at its new path.
 - **pstack skills added or removed.** New pstack skills ship automatically.
 
-Review `git diff upstream/` for what upstream changed, then commit. To pin an upstream, pass its SHA, as in `node scripts/sync.mjs pstack=<sha>`.
+Review `git diff upstream/` for what upstream changed, then commit. To pin the upstream, pass its SHA, as in `node scripts/sync.mjs pstack=<sha>`.
 
-To hand the whole loop to an agent, point it at [docs/maintaining.md](docs/maintaining.md). It holds the judgment calls: the keep rule for Pocock skills, what to re-read, and when to ask you. [docs/architecture.md](docs/architecture.md) explains how the build fits together, and [docs/decisions.md](docs/decisions.md) explains why each patch exists.
+To hand the whole loop to an agent, point it at [docs/maintaining.md](docs/maintaining.md). It holds the judgment calls: what to re-read, and when to ask you. [docs/architecture.md](docs/architecture.md) explains how the build fits together, and [docs/decisions.md](docs/decisions.md) explains why each patch exists.
 
 ## Change nstack
 
@@ -72,4 +68,4 @@ Put a whole new file in `overlay/files/`. The build refuses an overlay file that
 
 ## Credits and license
 
-pstack is MIT, copyright Lauren Tan. Matt Pocock's skills are MIT, copyright Matt Pocock. Both licenses ship in `dist/licenses/`.
+pstack is MIT, copyright Lauren Tan. Its license ships in `dist/licenses/`.

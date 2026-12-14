@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,13 +46,10 @@ export const listPatches = () =>
 export const patchTargets = (patch) =>
   [...readFileSync(join(PATCHES, patch), "utf8").matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]);
 
-export function upstreamOf(distPath, selection, renames) {
+export function upstreamOf(distPath, renames) {
   let path = distPath;
   for (const [from, to] of Object.entries(renames.paths)) {
     if (path === to || path.startsWith(`${to}/`)) path = from + path.slice(to.length);
   }
-  const [top, skill, ...rest] = path.split("/");
-  const pocock = selection.mattpocock.include.find((p) => (selection.mattpocock.rename?.[p] ?? basename(p)) === skill);
-  if (top === "skills" && pocock) return ["upstream/mattpocock", pocock, ...rest].join("/");
   return `upstream/pstack/${path}`;
 }

@@ -1,10 +1,10 @@
 diff --git a/skills/n-mode/SKILL.md b/skills/n-mode/SKILL.md
-index 2da285f..d2ee20f 100644
+index a982364..9ca76b5 100644
 --- a/skills/n-mode/SKILL.md
 +++ b/skills/n-mode/SKILL.md
-@@ -29,9 +29,9 @@ The remaining triggers live only here:
+@@ -28,9 +28,9 @@ The remaining triggers live only here:
+ - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
  - Code → name the data shape first. Across a function boundary → **architect**. A change crosses one when a caller sees a new or changed signature, type, or module seam, and a branch added to an existing case does not. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
- - A slowness → the Perf issue playbook, not the perf branch of the **diagnosing-bugs** skill.
  - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 -- Before commit → `/deslop` from the `cursor-team-kit` plugin.
 +- Before commit → Claude Code's built-in `/simplify` over the diff, then remove what it leaves of narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.

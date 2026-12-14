@@ -2,11 +2,10 @@
 
 A guide for the agent that pulls upstream changes into nstack.
 
-nstack is pstack plus one Matt Pocock skill plus a thin overlay. Your job is to keep it current with both upstreams while every overlay change still says something true. The scripts do the mechanics, and the README's "Update from upstream" and "Change nstack" sections explain them. [architecture.md](architecture.md) explains how the build fits together. [decisions.md](decisions.md) explains why each patch exists. This guide covers the judgment.
+nstack is pstack plus a thin overlay. Your job is to keep it current with upstream while every overlay change still says something true. The scripts do the mechanics, and the README's "Update from upstream" and "Change nstack" sections explain them. [architecture.md](architecture.md) explains how the build fits together. [decisions.md](decisions.md) explains why each patch exists. This guide covers the judgment.
 
 ## Invariants
 
-- **pstack is the baseline and wins every overlap but `diagnosing-bugs`, which its Bug fix playbook wraps.** A Pocock skill ships only when pstack has no equivalent skill, playbook, or principle, it runs without an issue tracker, and every skill it calls through the Skill tool also ships.
 - **The nstack layer stays**: the interview gate, worktree rules, the per-job model table, sticky mode, the session backlog, and dispatch labels. Keep it working on top of whatever upstream changes.
 - **Upstream skills stay as upstream wrote them.** New behavior goes in `overlay/files/`, in role values, or in `setup-nstack/SKILL.md`. `n-mode/SKILL.md` stays close to upstream and takes only what every delegate needs, with a pointer to a reference file for the rest. Existing patches to other upstream skills stay. A patch that only repairs a sync does not break this rule.
 - **`upstream/` and `dist/` are generated.** Every change goes in `overlay/`: patches through `mkpatch`, whole new files in `overlay/files/`, ship decisions in `overlay/selection.json`.
@@ -18,9 +17,7 @@ nstack is pstack plus one Matt Pocock skill plus a thin overlay. Your job is to 
 2. Work through each item the report lists. Treat it as a starting list, not the whole truth. Look up a patch in the index in `decisions.md` before you change or delete it.
    - **A patch no longer applies.** Repair it with `mkpatch start` and `save`, keeping what the patch was for. If upstream now does what the patch did, delete the patch and its index row. A repair can shift the context that a later patch anchors on. The rebuild after `save` names that patch, so repair it next. Repair the root failures first, since the report lists a patch that fails only in files an earlier failed patch targets as "may be blocked".
    - **Upstream changed under a patch or a wrapping overlay file.** Read the upstream diff beside the patch. A patch that applies cleanly can still be wrong or unneeded.
-   - **An overlap pair changed.** Re-read both sides. pstack keeps the slot unless it lost the capability.
-   - **A new Pocock skill, or an included one that moved or vanished.** Apply the keep rule. When in doubt, decline it.
-   - **A new pstack skill.** It ships automatically. Check that it does not collide with a kept Pocock skill or with the nstack layer by name, trigger, or routing.
+   - **A new pstack skill.** It ships automatically. Check that it does not collide with the nstack layer by name, trigger, or routing.
    - **A removed pstack skill, or a `selection.json` path that is gone.** Find what in `overlay/` still points at it and fix that.
 3. Read `git diff upstream/` yourself for drift that the report cannot see:
    - New Cursor names. The check fails on most of them. A one-to-one swap goes in `overlay/renames.json` `claudeCode`. Anything that changes meaning, such as a cloud agent, a Cursor-only tool, or a model slug, gets a `1*-claude-code-*` patch. Sync lists `upstream/pstack/docs/harness/claude-code.md` when it changes. nstack does not ship that file, but a new row there names a Cursor name that nstack must now rewrite.
@@ -46,7 +43,7 @@ Agents tend to follow the line that names their role, so a rule in `n-mode/SKILL
 
 ## Ask the human before you
 
-- ship or drop a Pocock skill against the keep rule, or change the nstack layer;
+- change the nstack layer;
 - reverse a decision that `decisions.md` marks as the user's;
 - accept an upstream license change;
 - delete a patch whose purpose you cannot confirm;
@@ -56,7 +53,7 @@ Agents tend to follow the line that names their role, so a rule in `n-mode/SKILL
 
 The build and the check pass, `git status` is clean, and your reply covers:
 
-- each upstream's old and new SHA;
+- the upstream's old and new SHA;
 - what changed upstream that matters to nstack;
 - every decision, split into the ones you made and the ones waiting on the user;
 - anything still open.

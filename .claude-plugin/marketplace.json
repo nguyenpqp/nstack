@@ -1,12 +1,12 @@
 {
   "name": "nstack",
   "owner": { "name": "nguyenpqp" },
-  "description": "nstack, a Claude Code workflow plugin kept in sync with pstack and Matt Pocock's skills.",
+  "description": "nstack, a Claude Code workflow plugin kept in sync with pstack.",
   "plugins": [
     {
       "name": "nstack",
       "source": "./dist",
-      "description": "pstack plus Matt Pocock's diagnosing-bugs, with an interview gate, a Spec build playbook, worktree rules, and per-job agent effort, kept in sync with both upstreams."
+      "description": "pstack with an interview gate, a Spec build playbook, worktree rules, and per-job agent effort, kept in sync with upstream."
     }
   ]
 }
