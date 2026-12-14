@@ -44,7 +44,7 @@
     ["In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.", "To run another nstack skill that this file names, read `../<name>/SKILL.md` next to this skill's folder and follow it. The Skill tool refuses nstack skills. When you tell the user to type one, write `/nstack:<name>`."],
     ["todolist", "todo list"],
     ["~/.cursor/projects/*/", "~/.claude/projects/*/"],
-    [".cursor/worktrees/", ".claude/worktrees/"],
+    ["`.cursor/worktrees/myrepo/x`", "`myrepo/.worktrees/x`"],
     ["Cursor's `/loop` command", "the `/loop` command"],
     ["Cursor's built-in babysit skill", "any other babysit skill"],
     ["If it rejects the default, use the closest valid slug of the same family from its error message.", "If it rejects the default, omit `model` so the agent runs on the parent model, and say so."],
